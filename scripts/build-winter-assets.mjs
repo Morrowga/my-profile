@@ -182,3 +182,28 @@ for (const [name, cx, cy] of [['wheel-rear', ...WHEELS[0]], ['wheel-front', ...W
   }
   await save(wheel, name, 92);
 }
+
+// ── the link preview picture: the same scene as the site, laid out once at 1200 x 630 (app/opengraph-image.tsx adds the name)
+const W = 1200, H = 630, CAR = 760, ROAD = Math.round(CAR * 0.19);
+/** A looping layer scaled to `height`, repeated to fill the width, with its lower edge `bottom` pixels above the bottom. */
+async function strip(name, height, bottom) {
+  const tile = await sharp(`${OUT}/${name}.webp`).resize({ height }).png().toBuffer();
+  const { width } = await sharp(tile).metadata();
+  const overlays = [];
+  for (let left = 0; left < W; left += width) {
+    overlays.push({ input: await sharp(tile).extract({ left: 0, top: 0, width: Math.min(width, W - left), height }).toBuffer(), left, top: H - bottom - height });
+  }
+  return overlays;
+}
+const carHeight = CAR / 2, carTop = H - Math.round(ROAD * 0.3 - CAR * 0.107) - carHeight;
+const carPicture = await sharp(`${OUT}/car.webp`).resize(CAR, carHeight).png().toBuffer();
+await sharp(await sharp(`${OUT}/sky.webp`).resize({ height: H }).extract({ left: 0, top: 0, width: W, height: H }).png().toBuffer())
+  .composite([
+    ...await strip('mountains', Math.round(CAR * 0.52), ROAD + Math.round(CAR * 0.12)),
+    ...await strip('forest', Math.round(CAR * 0.34), ROAD - Math.round(CAR * 0.01)),
+    ...await strip('road', ROAD, 0),
+    ...await strip('guardrail', Math.round(CAR * 0.085), ROAD - Math.round(CAR * 0.012)),
+    { input: await sharp(carPicture).extract({ left: 0, top: 0, width: CAR, height: Math.min(carHeight, H - carTop) }).toBuffer(), left: (W - CAR) / 2, top: carTop },
+  ])
+  .jpeg({ quality: 86 }).toFile('assets/og-winter.jpg')
+  .then(i => console.log('og-winter', `${i.width}x${i.height}`, `${Math.round(i.size / 1024)} KB`));
