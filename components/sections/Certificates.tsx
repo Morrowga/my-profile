@@ -7,7 +7,64 @@ import Recommendations, { RECOMMENDATION_COUNT } from './Recommendations';
 
 type Tab = 'recommendations' | 'certs';
 
-const CERTS = [
+// the Claude Academy badges are a squarer page than the DataCamp ones
+const CLAUDE_BADGE = '1288/878';
+
+const CERTS: { id: number; title: string; issuer: string; date: string; color: string; pdf: string; aspect?: string }[] = [
+  {
+    id: 6,
+    title: 'AI Capabilities and Limitations',
+    issuer: 'Claude Academy',
+    date: '2026',
+    color: 'var(--accent)',
+    pdf: '/certs/claude/ai-capabilities-and-limitations.pdf',
+    aspect: CLAUDE_BADGE,
+  },
+  {
+    id: 7,
+    title: 'Claude Platform 101',
+    issuer: 'Claude Academy',
+    date: '2026',
+    color: 'var(--accent2)',
+    pdf: '/certs/claude/claude-platform-101.pdf',
+    aspect: CLAUDE_BADGE,
+  },
+  {
+    id: 8,
+    title: 'AI Fluency: Framework and Foundations',
+    issuer: 'Claude Academy',
+    date: '2026',
+    color: 'var(--accent3)',
+    pdf: '/certs/claude/ai-fluency-framework-foundations.pdf',
+    aspect: CLAUDE_BADGE,
+  },
+  {
+    id: 9,
+    title: 'Claude Code in Action',
+    issuer: 'Claude Academy',
+    date: '2026',
+    color: 'var(--accent)',
+    pdf: '/certs/claude/claude-code-in-action.pdf',
+    aspect: CLAUDE_BADGE,
+  },
+  {
+    id: 10,
+    title: 'Claude Code 101',
+    issuer: 'Claude Academy',
+    date: '2026',
+    color: 'var(--accent2)',
+    pdf: '/certs/claude/claude-code-101.pdf',
+    aspect: CLAUDE_BADGE,
+  },
+  {
+    id: 11,
+    title: 'Claude 101',
+    issuer: 'Claude Academy',
+    date: '2026',
+    color: 'var(--accent3)',
+    pdf: '/certs/claude/claude-101.pdf',
+    aspect: CLAUDE_BADGE,
+  },
   {
     id: 1,
     title: 'Working with OpenAI',
@@ -46,7 +103,7 @@ const CERTS = [
     issuer: 'DataCamp',
     date: '2026',
     color: 'var(--accent)',
-    pdf: '/certs/4.pdf',
+    pdf: '/certs/5.pdf',
   },
 ];
 
@@ -109,7 +166,7 @@ function DesktopCertCard({ cert, index, inView }: { cert: typeof CERTS[0]; index
       }}
     >
       {/* PDF embed */}
-      <PdfFrame pdf={cert.pdf} title={cert.title} aspect="18/10">
+      <PdfFrame pdf={cert.pdf} title={cert.title} aspect={cert.aspect ?? '18/10'}>
         <div style={{
           position: 'absolute', bottom: 0, left: 0, right: 0, height: 2,
           background: `linear-gradient(90deg, transparent, ${cert.color}, transparent)`,
@@ -224,7 +281,7 @@ function MobileCertItem({ cert, index, inView, isLast }: { cert: typeof CERTS[0]
               overflow: 'hidden',
             }}
           >
-            <PdfFrame pdf={cert.pdf} title={cert.title} aspect="5.5/3" />
+            <PdfFrame pdf={cert.pdf} title={cert.title} aspect={cert.aspect ?? '5.5/3'} />
             <div style={{ padding: '0.6rem 0.75rem', borderTop: '1px solid var(--border)', display: 'flex', justifyContent: 'flex-end' }}>
               <a
                 href={cert.pdf}

@@ -639,6 +639,7 @@ export default function Projects() {
             {visible.map((project, i) => (
               <motion.div
                 key={project.id}
+                data-card
                 initial={{ opacity: 0, y: 40 }}
                 animate={{ opacity: inView ? 1 : 0, y: inView ? 0 : 40 }}
                 transition={{ duration: 0.6, delay: i * 0.12 }}
@@ -658,6 +659,7 @@ export default function Projects() {
                 }}
               >
                 <motion.div
+                  data-card-bar
                   animate={{ scaleX: hovered === project.id ? 1 : 0 }}
                   transition={{ duration: 0.3 }}
                   style={{

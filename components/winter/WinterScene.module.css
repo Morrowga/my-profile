@@ -1,0 +1,124 @@
+/* Everything is sized from the car's width (--car), so the scene keeps its proportions on any screen. */
+.scene {
+  --car: min(52vw, 100vh);
+  --road: calc(var(--car) * 0.19);
+  position: fixed; inset: 0; overflow: hidden;
+  background: #aab3c0;
+}
+
+/* The drive itself. After the intro it slowly goes soft and darker (0% to full over --soften), and keeps moving behind the content. */
+.world {
+  --soften: 3s;
+  position: absolute; inset: 0; filter: blur(0px); transform: scale(1);
+  transition: filter var(--soften) ease-out, transform var(--soften) ease-out;
+}
+.blurred { filter: blur(6px); transform: scale(1.03); }     /* the slight zoom hides the soft edges of the blur */
+.dim { position: absolute; inset: 0; background: rgba(6, 9, 16, 0.55); opacity: 0; transition: opacity 3s ease-out; }
+.dimOn { opacity: 1; }
+
+/* A strip that repeats sideways. It is one tile wider than the screen and slides left by exactly one tile, so the loop has no jump. */
+.layer {
+  --tile: calc(var(--h) * var(--ratio));
+  position: absolute; left: 0; bottom: var(--bottom);
+  height: var(--h); width: calc(100% + var(--tile));
+  background-repeat: repeat-x;
+  background-size: var(--tile) 100%;
+  animation: slide var(--time) linear infinite;
+  will-change: transform;
+}
+@keyframes slide { to { transform: translate3d(calc(var(--tile) * -1), 0, 0); } }
+
+/* farther = slower */
+.sky       { --h: 100vh; --ratio: 4;      --bottom: 0px; --time: 260s; background-image: url('/winter/sky.webp'); }
+.mountains { --h: max(calc(var(--car) * 0.52), 34vh); --ratio: 13.342; --bottom: calc(var(--road) + var(--car) * 0.12); --time: 170s; background-image: url('/winter/mountains.webp'); }
+.forest    { --h: calc(var(--car) * 0.34); --ratio: 11.372; --bottom: calc(var(--road) - var(--car) * 0.01); --time: 12s; background-image: url('/winter/forest.webp'); }
+.guardrail { --h: calc(var(--car) * 0.085); --ratio: 11.579; --bottom: calc(var(--road) - var(--car) * 0.012); --time: 0.8s; background-image: url('/winter/guardrail.webp'); }
+.road      { --h: var(--road); --ratio: 15.296; --bottom: 0px; --time: 2.3s; background-image: url('/winter/road.webp'); }
+
+/* pale air between the mountains and the trees, which pushes the mountains back */
+.haze {
+  position: absolute; left: 0; right: 0; bottom: var(--road); height: calc(var(--car) * 0.42);
+  background: linear-gradient(to top, rgba(186, 196, 210, 0.75), rgba(186, 196, 210, 0));
+}
+
+/* ── car ───────────────────────────────── */
+.carBox {
+  position: absolute; width: var(--car); aspect-ratio: 2 / 1;
+  left: calc(50% - var(--car) / 2);
+  /* the bottom of the tyres is 10.7% of the car width above the bottom of the picture */
+  bottom: calc(var(--road) * 0.3 - var(--car) * 0.107);
+}
+.shadow {
+  position: absolute; left: 1%; right: 1%; bottom: 17.5%; height: 9%;
+  background: radial-gradient(ellipse at center, rgba(8, 10, 14, 0.75) 0%, rgba(8, 10, 14, 0.4) 45%, rgba(8, 10, 14, 0) 70%);
+}
+.body { position: absolute; inset: 0; animation: ride 1.3s ease-in-out infinite; }
+.body img { display: block; width: 100%; height: 100%; }
+
+/* the car seen again in the wet road, flipped on the line where the tyres touch it */
+.mirror {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  transform-origin: 50% 78.6%; transform: scaleY(-1);
+  opacity: 0.22; filter: blur(3px);
+  -webkit-mask-image: linear-gradient(to top, transparent 48%, #000 78%);
+  mask-image: linear-gradient(to top, transparent 48%, #000 78%);
+}
+
+/* trees sliding across the paint: the mask keeps them on the glossy parts of the car */
+.gloss {
+  position: absolute; inset: 0; overflow: hidden;
+  -webkit-mask: url('/winter/car-gloss.webp') center / 100% 100% no-repeat;
+  mask: url('/winter/car-gloss.webp') center / 100% 100% no-repeat;
+  mix-blend-mode: screen; opacity: 0.13;
+}
+.gloss div {
+  --tile: calc(var(--car) * 2.6);
+  position: absolute; left: 0; top: 34%; height: 34%; width: calc(100% + var(--tile));
+  background: url('/winter/forest.webp') repeat-x; background-size: var(--tile) 100%;
+  filter: blur(2px);
+  animation: slide 2.4s linear infinite;
+}
+
+.headlight, .taillight { position: absolute; border-radius: 50%; mix-blend-mode: screen; pointer-events: none; }
+.headlight { left: 88%; top: 49%; width: 14%; height: 9%; background: radial-gradient(ellipse, rgba(225, 238, 255, 0.85), rgba(225, 238, 255, 0.25) 35%, transparent 70%); }
+.taillight { left: 0%; top: 43%; width: 9%; height: 10%; background: radial-gradient(ellipse, rgba(255, 50, 35, 0.75), rgba(255, 50, 35, 0.2) 40%, transparent 70%); }
+@keyframes ride { 0%, 100% { transform: translateY(0); } 35% { transform: translateY(-0.45%); } 70% { transform: translateY(0.1%); } }
+
+.body img.wheel {
+  position: absolute; top: 52.65%; width: 12.4%; height: auto;
+  animation: spin 0.75s linear infinite;
+  filter: blur(0.4px);
+}
+.rear { left: 13.81%; }
+.front { left: 74.75%; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* where the smoke and the tyre spray start; the canvas reads these positions */
+.point { position: absolute; width: 1px; height: 1px; }
+
+.weather { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+/* Film grain over everything, all the time. The pattern jumps about so the grain flickers. */
+.noise {
+  position: absolute; inset: 0; overflow: hidden; pointer-events: none;
+  opacity: 0.2;
+}
+.noise::before {
+  content: ''; position: absolute; inset: -192px;
+  background: url('/winter/noise.png') repeat;
+  animation: grain-jump 0.5s steps(1) infinite;
+}
+@keyframes grain-jump {
+  0% { transform: translate(0, 0); }      17% { transform: translate(-71px, 43px); }
+  34% { transform: translate(53px, -89px); } 50% { transform: translate(-113px, -37px); }
+  67% { transform: translate(97px, 61px); }  84% { transform: translate(-29px, 127px); }
+}
+
+/* tall screens (phones): a bigger car so it can still be seen */
+@media (max-aspect-ratio: 3 / 4) {
+  .scene { --car: 108vw; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .layer, .body, .body img.wheel, .gloss div, .noise::before { animation: none; }
+}
