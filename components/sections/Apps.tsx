@@ -10,9 +10,9 @@ import { FROST } from '@/lib/styles';
 type App = { id: string; name: string; icon: string; android?: string; ios?: string };
 
 const APPS: App[] = [
-  // TODO: real names. No store links yet, so both store logos show as disabled "coming soon".
-  { id: 'g-app', name: 'G App', icon: '/images/apps/g-app.webp' },
-  { id: 'jellyfish-app', name: 'Jellyfish App', icon: '/images/apps/jellyfish-app.webp' },
+  // No store links yet, so both store logos show as disabled "coming soon".
+  { id: 'galleria', name: 'Galleria', icon: '/images/apps/galleria.webp' },
+  { id: 'any-data', name: 'Any Data', icon: '/images/apps/any-data.webp' },
 ];
 
 /** A store logo: a link when the app has a store page, otherwise a disabled "coming soon" logo. */
